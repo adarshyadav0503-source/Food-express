@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login / Sign Up - FoodieExpress 🔐</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     .auth-page { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 50%,#0f3460 100%); padding:100px 20px 40px; }
-    .auth-container { background:var(--white); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3); max-width:450px; width:100%; overflow:hidden; }
-    .auth-header { text-align:center; padding:35px 30px 20px; }
-    .auth-header .auth-logo { font-size:2.5rem; margin-bottom:10px; }
+    .auth-container { background:var(--white); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3); max-width:480px; width:100%; overflow:hidden; }
+    .auth-header { text-align:center; padding:32px 30px 18px; }
+    .auth-header .auth-logo { font-size:2.5rem; margin-bottom:8px; }
     .auth-header h1 { font-size:1.5rem; color:var(--dark); margin-bottom:5px; }
     .auth-header p { color:var(--text-light); font-size:0.9rem; }
     .auth-tabs { display:flex; border-bottom:2px solid var(--border); }
@@ -17,37 +18,51 @@
     .auth-tab.active { color:var(--primary); }
     .auth-tab.active::after { content:''; position:absolute; bottom:-2px; left:0; width:100%; height:3px; background:var(--primary); border-radius:3px 3px 0 0; }
     .auth-tab:hover { color:var(--primary); }
-    .auth-form { padding:30px; display:none; }
+    .auth-form { padding:26px 30px 28px; display:none; }
     .auth-form.active { display:block; }
-    .auth-form .form-group { margin-bottom:18px; }
+    .auth-form .form-group { margin-bottom:16px; }
     .auth-form .form-group label { display:block; margin-bottom:6px; font-weight:600; font-size:0.88rem; color:var(--text); }
-    .auth-form .form-control { width:100%; padding:13px 16px; border:2px solid var(--border); border-radius:12px; font-size:0.95rem; transition:var(--transition); }
+    .auth-form .form-control { width:100%; padding:12px 15px; border:2px solid var(--border); border-radius:12px; font-size:0.95rem; transition:var(--transition); }
     .auth-form .form-control:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 3px rgba(255,99,71,0.1); }
-    .auth-form .btn { width:100%; padding:14px; font-size:1rem; border-radius:12px; margin-top:5px; }
-    .auth-divider { text-align:center; margin:20px 0; color:var(--text-light); font-size:0.85rem; position:relative; }
-    .auth-divider::before,.auth-divider::after { content:''; position:absolute; top:50%; width:40%; height:1px; background:var(--border); }
-    .auth-divider::before { left:0; }
-    .auth-divider::after { right:0; }
-    .auth-footer { text-align:center; padding:0 30px 25px; color:var(--text-light); font-size:0.85rem; }
+    .auth-form .btn { width:100%; padding:13px; font-size:1rem; border-radius:12px; margin-top:5px; }
+    .login-mode-toggle { display:flex; background:var(--light); padding:4px; border-radius:12px; margin-bottom:18px; gap:4px; }
+    .mode-btn { flex:1; padding:9px 10px; border:none; border-radius:9px; font-size:0.86rem; font-weight:600; cursor:pointer; background:transparent; color:var(--text-light); transition:var(--transition); }
+    .mode-btn.active { background:var(--white); color:var(--primary); box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+    .otp-box { background:#fff8f5; border:1.5px solid #ffd5c8; border-radius:14px; padding:16px; margin-top:14px; display:none; }
+    .otp-box.show { display:block; }
+    .otp-status-row { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; font-size:0.82rem; }
+    .otp-channel-badge { display:flex; align-items:center; justify-content:space-between; background:var(--white); padding:7px 10px; border-radius:8px; border:1px solid var(--border); }
+    .otp-channel-badge .status-live { color:#2e7d32; font-weight:700; }
+    .otp-channel-badge .status-demo { color:#e65100; font-weight:700; }
+    .otp-digits { display:flex; gap:8px; justify-content:center; margin:12px 0; }
+    .otp-digit { width:44px; height:48px; text-align:center; font-size:1.3rem; font-weight:700; border:2px solid var(--border); border-radius:10px; background:var(--white); transition:var(--transition); }
+    .otp-digit:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 3px rgba(255,99,71,0.12); }
+    .otp-meta { display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--text-light); margin-top:8px; }
+    .resend-btn { background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:0.82rem; padding:0; }
+    .resend-btn:disabled { color:#999; cursor:not-allowed; }
+    .demo-otp-banner { background:#fff3e0; border:1px dashed #ef6c00; color:#bf360c; padding:10px 12px; border-radius:10px; font-size:0.82rem; margin-top:10px; line-height:1.45; }
+    .auth-footer { text-align:center; padding:0 10px; color:var(--text-light); font-size:0.85rem; }
     .auth-footer a { color:var(--primary); font-weight:600; cursor:pointer; }
     .password-wrapper { position:relative; }
     .password-toggle { position:absolute; right:15px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:1.1rem; cursor:pointer; color:var(--text-light); }
-    .form-check { display:flex; align-items:center; gap:8px; margin:15px 0; }
+    .form-check { display:flex; align-items:center; gap:8px; margin:14px 0; }
     .form-check input { width:18px; height:18px; accent-color:var(--primary); }
     .form-check label { font-size:0.85rem; color:var(--text-light); }
-    .auth-error { background:#fce4ec; color:#c62828; padding:10px 15px; border-radius:8px; font-size:0.85rem; margin-bottom:15px; display:none; }
+    .auth-error { background:#fce4ec; color:#c62828; padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:14px; display:none; }
     .auth-error.show { display:flex; align-items:center; gap:8px; }
-    .auth-success { background:#e8f5e9; color:#2e7d32; padding:10px 15px; border-radius:8px; font-size:0.85rem; margin-bottom:15px; display:none; }
+    .auth-success { background:#e8f5e9; color:#2e7d32; padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:14px; display:none; }
     .auth-success.show { display:flex; align-items:center; gap:8px; }
-    .social-auth { display:flex; gap:10px; margin-top:15px; }
-    .social-auth-btn { flex:1; padding:12px; border:2px solid var(--border); border-radius:12px; background:var(--white); cursor:pointer; font-size:0.85rem; font-weight:500; display:flex; align-items:center; justify-content:center; gap:6px; transition:var(--transition); }
-    .social-auth-btn:hover { border-color:var(--primary); background:rgba(255,99,71,0.03); }
+    .otp-config-details { margin-top:16px; border-top:1px solid var(--border); padding-top:12px; font-size:0.8rem; color:var(--text-light); }
+    .otp-config-details summary { cursor:pointer; font-weight:600; color:var(--dark); }
+    .otp-config-grid { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+    .otp-config-grid input { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.8rem; width:100%; }
     .profile-section { padding:30px; text-align:center; display:none; }
     .profile-section.active { display:block; }
     .profile-avatar { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--secondary)); display:flex; align-items:center; justify-content:center; font-size:2.5rem; margin:0 auto 15px; color:var(--white); }
     .profile-name { font-size:1.3rem; font-weight:700; margin-bottom:3px; }
     .profile-email { color:var(--text-light); font-size:0.9rem; margin-bottom:5px; }
-    .profile-phone { color:var(--text-light); font-size:0.85rem; margin-bottom:20px; }
+    .profile-phone { color:var(--text-light); font-size:0.85rem; margin-bottom:12px; }
+    .verified-pill { display:inline-block; background:#e8f5e9; color:#2e7d32; font-size:0.78rem; font-weight:700; padding:4px 12px; border-radius:20px; margin-bottom:18px; }
     .profile-stats { display:flex; gap:15px; justify-content:center; margin-bottom:25px; }
     .profile-stat { background:var(--light); padding:12px 20px; border-radius:10px; text-align:center; }
     .profile-stat .val { font-size:1.2rem; font-weight:800; color:var(--primary); }
@@ -85,7 +100,7 @@
       <div class="auth-header">
         <div class="auth-logo">🍕</div>
         <h1>Welcome to FoodieExpress</h1>
-        <p>Login or create an account to order delicious food</p>
+        <p>Login with Gmail & Phone OTP or Password</p>
       </div>
 
       <!-- Tabs -->
@@ -100,34 +115,84 @@
         <div class="auth-error" id="loginError">❌ <span></span></div>
         <div class="auth-success" id="loginSuccess">✅ <span></span></div>
 
-        <div class="form-group">
-          <label>📧 Email Address</label>
-          <input type="email" class="form-control" id="loginEmail" placeholder="your@email.com" required>
+        <!-- Mode Switcher: OTP Login vs Password Login -->
+        <div class="login-mode-toggle">
+          <button type="button" class="mode-btn active" id="modeOtpBtn" onclick="switchLoginMode('otp')">📲 Gmail + Phone OTP</button>
+          <button type="button" class="mode-btn" id="modePassBtn" onclick="switchLoginMode('password')">🔒 Password</button>
         </div>
 
-        <div class="form-group">
-          <label>🔒 Password</label>
-          <div class="password-wrapper">
-            <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required>
-            <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">👁️</button>
+        <!-- OTP LOGIN PANEL -->
+        <div id="otpLoginPanel">
+          <div class="form-group">
+            <label>📧 Gmail / Email Address *</label>
+            <input type="email" class="form-control" id="otpLoginEmail" placeholder="yourname@gmail.com" required>
+          </div>
+
+          <div class="form-group">
+            <label>📱 Phone Number *</label>
+            <input type="tel" class="form-control" id="otpLoginPhone" placeholder="+91 9876543210" required>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="sendLoginOtpBtn" onclick="sendOtp('login')">📨 Send OTP to Gmail & Phone</button>
+
+          <!-- OTP Verification Box -->
+          <div class="otp-box" id="loginOtpBox">
+            <div class="otp-status-row" id="loginOtpStatus"></div>
+            <label style="display:block;font-weight:600;font-size:0.86rem;text-align:center">Enter 6-Digit OTP</label>
+            <div class="otp-digits" id="loginOtpDigits">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,0,'loginOtpDigits')" onkeydown="otpKeyBack(event,this,0,'loginOtpDigits')">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,1,'loginOtpDigits')" onkeydown="otpKeyBack(event,this,1,'loginOtpDigits')">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,2,'loginOtpDigits')" onkeydown="otpKeyBack(event,this,2,'loginOtpDigits')">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,3,'loginOtpDigits')" onkeydown="otpKeyBack(event,this,3,'loginOtpDigits')">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,4,'loginOtpDigits')" onkeydown="otpKeyBack(event,this,4,'loginOtpDigits')">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,5,'loginOtpDigits')" onkeydown="otpKeyBack(event,this,5,'loginOtpDigits')">
+            </div>
+            <div class="otp-meta">
+              <span id="loginOtpTimer">Expires in 05:00</span>
+              <button type="button" class="resend-btn" id="loginResendBtn" onclick="sendOtp('login')" disabled>Resend OTP (30s)</button>
+            </div>
+            <div class="demo-otp-banner" id="loginDemoBanner" style="display:none"></div>
+            <button type="button" class="btn btn-primary" style="margin-top:12px" onclick="verifyLoginOtp()">✅ Verify OTP & Login</button>
           </div>
         </div>
 
-        <div class="form-check">
-          <input type="checkbox" id="rememberMe" checked>
-          <label for="rememberMe">Remember me</label>
+        <!-- PASSWORD LOGIN PANEL -->
+        <div id="passwordLoginPanel" style="display:none">
+          <div class="form-group">
+            <label>📧 Email Address</label>
+            <input type="email" class="form-control" id="loginEmail" placeholder="your@email.com" required>
+          </div>
+
+          <div class="form-group">
+            <label>🔒 Password</label>
+            <div class="password-wrapper">
+              <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required>
+              <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">👁️</button>
+            </div>
+          </div>
+
+          <div class="form-check">
+            <input type="checkbox" id="rememberMe" checked>
+            <label for="rememberMe">Remember me</label>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="handleLogin()">🔑 Login with Password</button>
         </div>
 
-        <button class="btn btn-primary" onclick="handleLogin()">🔑 Login</button>
+        <!-- Optional Live EmailJS / SMS Gateway Configuration -->
+        <details class="otp-config-details">
+          <summary>⚙️ Setup Real Gmail (EmailJS) & Phone SMS Gateway</summary>
+          <p style="margin:6px 0">Static GitHub Pages site par real Gmail OTP bhejne ke liye free <a href="https://www.emailjs.com/" target="_blank" style="color:var(--primary)">EmailJS</a> IDs aur Phone SMS ke liye apna SMS API/Webhook URL yahan save karein:</p>
+          <div class="otp-config-grid">
+            <input type="text" id="cfgEmailjsPublicKey" placeholder="EmailJS Public Key (e.g. user_xxxxxx)">
+            <input type="text" id="cfgEmailjsServiceId" placeholder="EmailJS Service ID (e.g. service_xxxxxx)">
+            <input type="text" id="cfgEmailjsTemplateId" placeholder="EmailJS Template ID (vars: to_email, to_name, otp)">
+            <input type="url" id="cfgSmsWebhook" placeholder="SMS Gateway Webhook URL (POST {phone, otp, message})">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="saveOtpConfig()">💾 Save OTP Gateway Config</button>
+          </div>
+        </details>
 
-        <div class="auth-divider">or continue with</div>
-
-        <div class="social-auth">
-          <button class="social-auth-btn" onclick="socialLogin('google')">🔵 Google</button>
-          <button class="social-auth-btn" onclick="socialLogin('facebook')">📘 Facebook</button>
-        </div>
-
-        <div class="auth-footer" style="margin-top:20px">
+        <div class="auth-footer" style="margin-top:18px">
           Don't have an account? <a onclick="switchAuthTab('signup')">Sign Up</a>
         </div>
       </div>
@@ -138,22 +203,22 @@
         <div class="auth-success" id="signupSuccess">✅ <span></span></div>
 
         <div class="form-group">
-          <label>👤 Full Name</label>
+          <label>👤 Full Name *</label>
           <input type="text" class="form-control" id="signupName" placeholder="Enter your full name" required>
         </div>
 
         <div class="form-group">
-          <label>📧 Email Address</label>
-          <input type="email" class="form-control" id="signupEmail" placeholder="your@email.com" required>
+          <label>📧 Gmail / Email Address *</label>
+          <input type="email" class="form-control" id="signupEmail" placeholder="yourname@gmail.com" required>
         </div>
 
         <div class="form-group">
-          <label>📱 Phone Number</label>
-          <input type="tel" class="form-control" id="signupPhone" placeholder="+91 XXXXXXXXXX" required>
+          <label>📱 Phone Number *</label>
+          <input type="tel" class="form-control" id="signupPhone" placeholder="+91 9876543210" required>
         </div>
 
         <div class="form-group">
-          <label>🔒 Password</label>
+          <label>🔒 Password *</label>
           <div class="password-wrapper">
             <input type="password" class="form-control" id="signupPassword" placeholder="Create a password (min 6 chars)" required>
             <button type="button" class="password-toggle" onclick="togglePassword('signupPassword', this)">👁️</button>
@@ -161,7 +226,7 @@
         </div>
 
         <div class="form-group">
-          <label>🔒 Confirm Password</label>
+          <label>🔒 Confirm Password *</label>
           <div class="password-wrapper">
             <input type="password" class="form-control" id="signupConfirm" placeholder="Confirm your password" required>
             <button type="button" class="password-toggle" onclick="togglePassword('signupConfirm', this)">👁️</button>
@@ -178,9 +243,29 @@
           <label for="agreeTerms">I agree to the Terms & Conditions</label>
         </div>
 
-        <button class="btn btn-primary" onclick="handleSignup()">📝 Create Account</button>
+        <button type="button" class="btn btn-primary" onclick="sendOtp('signup')">📨 Verify Gmail & Phone via OTP</button>
 
-        <div class="auth-footer" style="margin-top:20px">
+        <!-- SIGNUP OTP BOX -->
+        <div class="otp-box" id="signupOtpBox">
+          <div class="otp-status-row" id="signupOtpStatus"></div>
+          <label style="display:block;font-weight:600;font-size:0.86rem;text-align:center">Enter 6-Digit Verification OTP</label>
+          <div class="otp-digits" id="signupOtpDigits">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,0,'signupOtpDigits')" onkeydown="otpKeyBack(event,this,0,'signupOtpDigits')">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,1,'signupOtpDigits')" onkeydown="otpKeyBack(event,this,1,'signupOtpDigits')">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,2,'signupOtpDigits')" onkeydown="otpKeyBack(event,this,2,'signupOtpDigits')">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,3,'signupOtpDigits')" onkeydown="otpKeyBack(event,this,3,'signupOtpDigits')">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,4,'signupOtpDigits')" onkeydown="otpKeyBack(event,this,4,'signupOtpDigits')">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" oninput="otpInputNext(this,5,'signupOtpDigits')" onkeydown="otpKeyBack(event,this,5,'signupOtpDigits')">
+          </div>
+          <div class="otp-meta">
+            <span id="signupOtpTimer">Expires in 05:00</span>
+            <button type="button" class="resend-btn" id="signupResendBtn" onclick="sendOtp('signup')" disabled>Resend OTP (30s)</button>
+          </div>
+          <div class="demo-otp-banner" id="signupDemoBanner" style="display:none"></div>
+          <button type="button" class="btn btn-primary" style="margin-top:12px" onclick="verifySignupOtp()">✅ Verify OTP & Create Account</button>
+        </div>
+
+        <div class="auth-footer" style="margin-top:18px">
           Already have an account? <a onclick="switchAuthTab('login')">Login</a>
         </div>
       </div>
@@ -191,6 +276,7 @@
         <div class="profile-name" id="profileName"></div>
         <div class="profile-email" id="profileEmail"></div>
         <div class="profile-phone" id="profilePhone"></div>
+        <div class="verified-pill" id="profileVerifiedBadge">✅ Verified via Gmail & Phone</div>
 
         <div class="profile-stats">
           <div class="profile-stat"><div class="val" id="profileOrders">0</div><div class="lbl">Orders</div></div>
@@ -215,13 +301,45 @@
     <div class="cart-footer"><div class="cart-total"><span>Total:</span><span id="cartTotal">₹0</span></div><a href="order.html" class="btn btn-primary btn-block">Proceed to Order →</a></div>
   </div>
 
-  <script src="js/script.js"></script>
+  <script src="js/script.js?v=4"></script>
   <script>
-    // === AUTH SYSTEM ===
+    // === OTP GATEWAY CONFIG (Defaults can be filled directly or via UI settings) ===
+    const DEFAULT_OTP_CONFIG = {
+      emailjsPublicKey: '',   // Paste your EmailJS Public Key here for live Gmail OTP
+      emailjsServiceId: '',   // Paste your EmailJS Service ID here
+      emailjsTemplateId: '',  // Paste your EmailJS Template ID here (uses {{to_email}}, {{to_name}}, {{otp}})
+      smsWebhookUrl: ''       // Optional backend / SMS gateway endpoint (receives POST JSON: { phone, otp, message })
+    };
+
+    function getOtpConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('foodieOtpConfig') || '{}');
+        return {
+          emailjsPublicKey: saved.emailjsPublicKey || DEFAULT_OTP_CONFIG.emailjsPublicKey,
+          emailjsServiceId: saved.emailjsServiceId || DEFAULT_OTP_CONFIG.emailjsServiceId,
+          emailjsTemplateId: saved.emailjsTemplateId || DEFAULT_OTP_CONFIG.emailjsTemplateId,
+          smsWebhookUrl: saved.smsWebhookUrl || DEFAULT_OTP_CONFIG.smsWebhookUrl
+        };
+      } catch {
+        return { ...DEFAULT_OTP_CONFIG };
+      }
+    }
+
+    function saveOtpConfig() {
+      const cfg = {
+        emailjsPublicKey: document.getElementById('cfgEmailjsPublicKey').value.trim(),
+        emailjsServiceId: document.getElementById('cfgEmailjsServiceId').value.trim(),
+        emailjsTemplateId: document.getElementById('cfgEmailjsTemplateId').value.trim(),
+        smsWebhookUrl: document.getElementById('cfgSmsWebhook').value.trim()
+      };
+      localStorage.setItem('foodieOtpConfig', JSON.stringify(cfg));
+      showToast('✅ OTP Gateway settings saved!');
+    }
+
+    // === AUTH TABS & MODES ===
     function switchAuthTab(tab) {
       document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.auth-form, .profile-section').forEach(f => { f.classList.remove('active'); f.style.display = 'none'; });
-      // Hide all errors/success
       document.querySelectorAll('.auth-error, .auth-success').forEach(e => e.classList.remove('show'));
 
       if (tab === 'login') {
@@ -237,6 +355,14 @@
       }
     }
 
+    function switchLoginMode(mode) {
+      document.getElementById('modeOtpBtn').classList.toggle('active', mode === 'otp');
+      document.getElementById('modePassBtn').classList.toggle('active', mode === 'password');
+      document.getElementById('otpLoginPanel').style.display = mode === 'otp' ? 'block' : 'none';
+      document.getElementById('passwordLoginPanel').style.display = mode === 'password' ? 'block' : 'none';
+      document.querySelectorAll('.auth-error, .auth-success').forEach(e => e.classList.remove('show'));
+    }
+
     function togglePassword(inputId, btn) {
       const input = document.getElementById(inputId);
       if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
@@ -247,7 +373,7 @@
       const el = document.getElementById(formId);
       el.querySelector('span').textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 5000);
+      setTimeout(() => el.classList.remove('show'), 6000);
     }
 
     function showAuthSuccess(formId, msg) {
@@ -256,41 +382,287 @@
       el.classList.add('show');
     }
 
-    function handleSignup() {
-      const name = document.getElementById('signupName').value.trim();
-      const email = document.getElementById('signupEmail').value.trim();
-      const phone = document.getElementById('signupPhone').value.trim();
-      const password = document.getElementById('signupPassword').value;
-      const confirm = document.getElementById('signupConfirm').value;
-      const address = document.getElementById('signupAddress').value.trim();
-      const agreed = document.getElementById('agreeTerms').checked;
+    // === OTP INPUT UX ===
+    function otpInputNext(el, idx, groupId) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 1);
+      const inputs = document.querySelectorAll(`#${groupId} .otp-digit`);
+      if (el.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+    }
 
-      if (!name || !email || !phone || !password) { showAuthError('signupError', 'Please fill all required fields!'); return; }
-      if (password.length < 6) { showAuthError('signupError', 'Password must be at least 6 characters!'); return; }
-      if (password !== confirm) { showAuthError('signupError', 'Passwords do not match!'); return; }
-      if (!agreed) { showAuthError('signupError', 'Please agree to Terms & Conditions!'); return; }
+    function otpKeyBack(e, el, idx, groupId) {
+      const inputs = document.querySelectorAll(`#${groupId} .otp-digit`);
+      if (e.key === 'Backspace' && !el.value && idx > 0) inputs[idx - 1].focus();
+    }
 
-      // Check if email already exists
+    function getOtpValue(groupId) {
+      return Array.from(document.querySelectorAll(`#${groupId} .otp-digit`)).map(i => i.value).join('');
+    }
+
+    function clearOtpInputs(groupId) {
+      document.querySelectorAll(`#${groupId} .otp-digit`).forEach(i => i.value = '');
+    }
+
+    // === OTP STATE & DELIVERY ===
+    const otpState = {
+      login: { code: null, expiresAt: 0, email: '', phone: '', timerId: null, resendId: null },
+      signup: { code: null, expiresAt: 0, pendingUser: null, timerId: null, resendId: null }
+    };
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function normalizePhone(phone) {
+      return phone.replace(/[^\d+]/g, '');
+    }
+
+    function isValidPhone(phone) {
+      const digits = phone.replace(/\D/g, '');
+      return digits.length >= 10 && digits.length <= 13;
+    }
+
+    function startOtpTimers(flow) {
+      const state = otpState[flow];
+      clearInterval(state.timerId);
+      clearInterval(state.resendId);
+
+      const timerEl = document.getElementById(flow === 'login' ? 'loginOtpTimer' : 'signupOtpTimer');
+      const resendBtn = document.getElementById(flow === 'login' ? 'loginResendBtn' : 'signupResendBtn');
+
+      let resendSec = 30;
+      resendBtn.disabled = true;
+      resendBtn.textContent = `Resend OTP (${resendSec}s)`;
+
+      state.resendId = setInterval(() => {
+        resendSec--;
+        if (resendSec <= 0) {
+          clearInterval(state.resendId);
+          resendBtn.disabled = false;
+          resendBtn.textContent = 'Resend OTP';
+        } else {
+          resendBtn.textContent = `Resend OTP (${resendSec}s)`;
+        }
+      }, 1000);
+
+      state.timerId = setInterval(() => {
+        const left = Math.max(0, Math.floor((state.expiresAt - Date.now()) / 1000));
+        const m = String(Math.floor(left / 60)).padStart(2, '0');
+        const s = String(left % 60).padStart(2, '0');
+        timerEl.textContent = left > 0 ? `Expires in ${m}:${s}` : 'OTP Expired';
+        if (left <= 0) clearInterval(state.timerId);
+      }, 1000);
+    }
+
+    async function deliverOtpToChannels(email, phone, name, code) {
+      const cfg = getOtpConfig();
+      const result = { emailStatus: 'demo', phoneStatus: 'demo', emailDetail: '', phoneDetail: '' };
+
+      // 1. Send Gmail OTP via EmailJS if configured
+      if (cfg.emailjsPublicKey && cfg.emailjsServiceId && cfg.emailjsTemplateId && window.emailjs) {
+        try {
+          emailjs.init({ publicKey: cfg.emailjsPublicKey });
+          await emailjs.send(cfg.emailjsServiceId, cfg.emailjsTemplateId, {
+            to_email: email,
+            to_name: name || email.split('@')[0],
+            otp: code,
+            phone: phone
+          });
+          result.emailStatus = 'live';
+          result.emailDetail = 'Sent to Gmail';
+        } catch (err) {
+          result.emailStatus = 'error';
+          result.emailDetail = 'EmailJS error (fallback active)';
+        }
+      } else {
+        result.emailDetail = 'Demo mode (EmailJS not configured)';
+      }
+
+      // 2. Send Phone SMS OTP via configured SMS Webhook if configured
+      if (cfg.smsWebhookUrl) {
+        try {
+          const res = await fetch(cfg.smsWebhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              phone: normalizePhone(phone),
+              otp: code,
+              message: `Your FoodieExpress login OTP is ${code}. Valid for 5 minutes.`
+            })
+          });
+          if (res.ok) {
+            result.phoneStatus = 'live';
+            result.phoneDetail = 'Sent via SMS Gateway';
+          } else {
+            result.phoneStatus = 'error';
+            result.phoneDetail = 'SMS Gateway error (fallback active)';
+          }
+        } catch {
+          result.phoneStatus = 'error';
+          result.phoneDetail = 'SMS Gateway unreachable (fallback active)';
+        }
+      } else {
+        result.phoneDetail = 'Demo mode (SMS Gateway not configured)';
+      }
+
+      return result;
+    }
+
+    async function sendOtp(flow) {
+      const errId = flow === 'login' ? 'loginError' : 'signupError';
+      let email = '', phone = '', name = '';
+
+      if (flow === 'login') {
+        email = document.getElementById('otpLoginEmail').value.trim();
+        phone = document.getElementById('otpLoginPhone').value.trim();
+        if (!isValidEmail(email)) { showAuthError(errId, 'Please enter a valid Gmail / email address!'); return; }
+        if (!isValidPhone(phone)) { showAuthError(errId, 'Please enter a valid 10-digit phone number!'); return; }
+        const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
+        const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        name = existing ? existing.name : email.split('@')[0];
+      } else {
+        name = document.getElementById('signupName').value.trim();
+        email = document.getElementById('signupEmail').value.trim();
+        phone = document.getElementById('signupPhone').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const confirm = document.getElementById('signupConfirm').value;
+        const address = document.getElementById('signupAddress').value.trim();
+        const agreed = document.getElementById('agreeTerms').checked;
+
+        if (!name || !email || !phone || !password) { showAuthError(errId, 'Please fill all required fields!'); return; }
+        if (!isValidEmail(email)) { showAuthError(errId, 'Please enter a valid Gmail / email address!'); return; }
+        if (!isValidPhone(phone)) { showAuthError(errId, 'Please enter a valid 10-digit phone number!'); return; }
+        if (password.length < 6) { showAuthError(errId, 'Password must be at least 6 characters!'); return; }
+        if (password !== confirm) { showAuthError(errId, 'Passwords do not match!'); return; }
+        if (!agreed) { showAuthError(errId, 'Please agree to Terms & Conditions!'); return; }
+
+        const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
+        if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+          showAuthError(errId, 'Email already registered! Please use Login tab.');
+          return;
+        }
+        otpState.signup.pendingUser = {
+          id: Date.now(),
+          name, email, phone: normalizePhone(phone),
+          password: btoa(password),
+          address,
+          joinDate: new Date().toISOString().split('T')[0],
+          orders: 0,
+          verified: true,
+          avatar: name.charAt(0).toUpperCase()
+        };
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      otpState[flow].code = code;
+      otpState[flow].expiresAt = Date.now() + 5 * 60 * 1000;
+      otpState[flow].email = email;
+      otpState[flow].phone = normalizePhone(phone);
+
+      const boxId = flow === 'login' ? 'loginOtpBox' : 'signupOtpBox';
+      const statusEl = document.getElementById(flow === 'login' ? 'loginOtpStatus' : 'signupOtpStatus');
+      const demoEl = document.getElementById(flow === 'login' ? 'loginDemoBanner' : 'signupDemoBanner');
+      const digitsId = flow === 'login' ? 'loginOtpDigits' : 'signupOtpDigits';
+
+      clearOtpInputs(digitsId);
+      document.getElementById(boxId).classList.add('show');
+      statusEl.innerHTML = `<div class="otp-channel-badge"><span>📧 ${email}</span><span>Sending...</span></div><div class="otp-channel-badge"><span>📱 ${phone}</span><span>Sending...</span></div>`;
+
+      const delivery = await deliverOtpToChannels(email, phone, name, code);
+
+      statusEl.innerHTML = `
+        <div class="otp-channel-badge">
+          <span>📧 ${email}</span>
+          <span class="${delivery.emailStatus === 'live' ? 'status-live' : 'status-demo'}">${delivery.emailStatus === 'live' ? '✅ Sent to Gmail' : '⚠️ ' + delivery.emailDetail}</span>
+        </div>
+        <div class="otp-channel-badge">
+          <span>📱 ${phone}</span>
+          <span class="${delivery.phoneStatus === 'live' ? 'status-live' : 'status-demo'}">${delivery.phoneStatus === 'live' ? '✅ Sent to Phone' : '⚠️ ' + delivery.phoneDetail}</span>
+        </div>
+      `;
+
+      if (delivery.emailStatus !== 'live' || delivery.phoneStatus !== 'live') {
+        demoEl.style.display = 'block';
+        demoEl.innerHTML = `<strong>🧪 Demo OTP: <span style="font-size:1rem;letter-spacing:2px">${code}</span></strong><br>Live Gmail (EmailJS) / SMS Gateway abhi configured nahi hai, isliye testing ke liye OTP yahan dikhaya gaya hai.`;
+      } else {
+        demoEl.style.display = 'none';
+      }
+
+      startOtpTimers(flow);
+      document.querySelector(`#${digitsId} .otp-digit`)?.focus();
+      showToast('📲 6-digit OTP ready!');
+    }
+
+    function verifyLoginOtp() {
+      const state = otpState.login;
+      const entered = getOtpValue('loginOtpDigits');
+      if (!state.code || Date.now() > state.expiresAt) {
+        showAuthError('loginError', 'OTP expired! Please click Resend OTP.');
+        return;
+      }
+      if (entered.length !== 6 || entered !== state.code) {
+        showAuthError('loginError', 'Invalid 6-digit OTP! Please check and try again.');
+        return;
+      }
+
       const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
-      if (users.find(u => u.email === email)) { showAuthError('signupError', 'Email already registered! Please login.'); return; }
-
-      // Save user
-      const newUser = {
-        id: Date.now(),
-        name, email, phone, password: btoa(password), // simple encoding (not real encryption)
-        address,
-        joinDate: new Date().toISOString().split('T')[0],
-        orders: 0,
-        avatar: name.charAt(0).toUpperCase()
-      };
-      users.push(newUser);
+      let user = users.find(u => u.email.toLowerCase() === state.email.toLowerCase());
+      if (!user) {
+        const displayName = state.email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        user = {
+          id: Date.now(),
+          name: displayName,
+          email: state.email,
+          phone: state.phone,
+          password: '',
+          address: '',
+          joinDate: new Date().toISOString().split('T')[0],
+          orders: 0,
+          verified: true,
+          avatar: displayName.charAt(0).toUpperCase()
+        };
+        users.push(user);
+      } else {
+        user.phone = state.phone || user.phone;
+        user.verified = true;
+      }
       localStorage.setItem('foodieUsers', JSON.stringify(users));
+      localStorage.setItem('foodieCurrentUser', JSON.stringify(user));
 
-      showAuthSuccess('signupSuccess', 'Account created successfully! 🎉 Redirecting to login...');
+      clearInterval(state.timerId);
+      clearInterval(state.resendId);
+      if (typeof updateAuthUI === 'function') updateAuthUI();
+      showAuthSuccess('loginSuccess', `OTP verified! Welcome, ${user.name}! 🎉`);
       setTimeout(() => {
-        switchAuthTab('login');
-        document.getElementById('loginEmail').value = email;
-      }, 1500);
+        document.getElementById('profileTab').style.display = 'block';
+        switchAuthTab('profile');
+      }, 900);
+    }
+
+    function verifySignupOtp() {
+      const state = otpState.signup;
+      const entered = getOtpValue('signupOtpDigits');
+      if (!state.code || !state.pendingUser || Date.now() > state.expiresAt) {
+        showAuthError('signupError', 'OTP expired! Please resend OTP.');
+        return;
+      }
+      if (entered.length !== 6 || entered !== state.code) {
+        showAuthError('signupError', 'Invalid 6-digit OTP! Please try again.');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
+      users.push(state.pendingUser);
+      localStorage.setItem('foodieUsers', JSON.stringify(users));
+      localStorage.setItem('foodieCurrentUser', JSON.stringify(state.pendingUser));
+
+      clearInterval(state.timerId);
+      clearInterval(state.resendId);
+      if (typeof updateAuthUI === 'function') updateAuthUI();
+      showAuthSuccess('signupSuccess', `Account verified & created! Welcome, ${state.pendingUser.name}! 🎉`);
+      setTimeout(() => {
+        document.getElementById('profileTab').style.display = 'block';
+        switchAuthTab('profile');
+      }, 1000);
     }
 
     function handleLogin() {
@@ -300,22 +672,18 @@
       if (!email || !password) { showAuthError('loginError', 'Please fill all fields!'); return; }
 
       const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
-      const user = users.find(u => u.email === email && atob(u.password) === password);
+      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password && atob(u.password) === password);
 
-      if (!user) { showAuthError('loginError', 'Invalid email or password!'); return; }
+      if (!user) { showAuthError('loginError', 'Invalid email or password (or use Gmail + Phone OTP login)!'); return; }
 
-      // Save session
       localStorage.setItem('foodieCurrentUser', JSON.stringify(user));
+      if (typeof updateAuthUI === 'function') updateAuthUI();
 
       showAuthSuccess('loginSuccess', `Welcome back, ${user.name}! 🎉`);
       setTimeout(() => {
         document.getElementById('profileTab').style.display = 'block';
         switchAuthTab('profile');
-      }, 1000);
-    }
-
-    function socialLogin(provider) {
-      showToast(`${provider === 'google' ? '🔵' : '📘'} ${provider} login coming soon! Use email signup for now.`);
+      }, 900);
     }
 
     function loadProfile() {
@@ -332,12 +700,18 @@
     function handleLogout() {
       localStorage.removeItem('foodieCurrentUser');
       document.getElementById('profileTab').style.display = 'none';
+      if (typeof updateAuthUI === 'function') updateAuthUI();
       switchAuthTab('login');
       showToast('👋 Logged out successfully!');
     }
 
-    // On page load — check if already logged in
     document.addEventListener('DOMContentLoaded', () => {
+      const cfg = getOtpConfig();
+      document.getElementById('cfgEmailjsPublicKey').value = cfg.emailjsPublicKey;
+      document.getElementById('cfgEmailjsServiceId').value = cfg.emailjsServiceId;
+      document.getElementById('cfgEmailjsTemplateId').value = cfg.emailjsTemplateId;
+      document.getElementById('cfgSmsWebhook').value = cfg.smsWebhookUrl;
+
       const user = JSON.parse(localStorage.getItem('foodieCurrentUser'));
       if (user) {
         document.getElementById('profileTab').style.display = 'block';
