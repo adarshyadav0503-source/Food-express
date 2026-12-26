@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login / Sign Up - FoodieExpress 🔐</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <meta name="theme-color" content="#ff6347">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
-    .auth-page { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 50%,#0f3460 100%); padding:100px 20px 40px; }
+    .auth-page { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 50%,#0f3460 100%); padding:100px 16px 40px; }
     .auth-container { background:var(--white); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3); max-width:480px; width:100%; overflow:hidden; }
-    .auth-header { text-align:center; padding:32px 30px 18px; }
+    .auth-header { text-align:center; padding:30px 24px 16px; }
     .auth-header .auth-logo { font-size:2.5rem; margin-bottom:8px; }
     .auth-header h1 { font-size:1.5rem; color:var(--dark); margin-bottom:5px; }
     .auth-header p { color:var(--text-light); font-size:0.9rem; }
@@ -18,7 +20,7 @@
     .auth-tab.active { color:var(--primary); }
     .auth-tab.active::after { content:''; position:absolute; bottom:-2px; left:0; width:100%; height:3px; background:var(--primary); border-radius:3px 3px 0 0; }
     .auth-tab:hover { color:var(--primary); }
-    .auth-form { padding:26px 30px 28px; display:none; }
+    .auth-form { padding:26px 28px 28px; display:none; }
     .auth-form.active { display:block; }
     .auth-form .form-group { margin-bottom:16px; }
     .auth-form .form-group label { display:block; margin-bottom:6px; font-weight:600; font-size:0.88rem; color:var(--text); }
@@ -31,11 +33,11 @@
     .otp-box { background:#fff8f5; border:1.5px solid #ffd5c8; border-radius:14px; padding:16px; margin-top:14px; display:none; }
     .otp-box.show { display:block; }
     .otp-status-row { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; font-size:0.82rem; }
-    .otp-channel-badge { display:flex; align-items:center; justify-content:space-between; background:var(--white); padding:7px 10px; border-radius:8px; border:1px solid var(--border); }
+    .otp-channel-badge { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--white); padding:7px 10px; border-radius:8px; border:1px solid var(--border); }
     .otp-channel-badge .status-live { color:#2e7d32; font-weight:700; }
     .otp-channel-badge .status-demo { color:#e65100; font-weight:700; }
-    .otp-digits { display:flex; gap:8px; justify-content:center; margin:12px 0; }
-    .otp-digit { width:44px; height:48px; text-align:center; font-size:1.3rem; font-weight:700; border:2px solid var(--border); border-radius:10px; background:var(--white); transition:var(--transition); }
+    .otp-digits { display:flex; gap:6px; justify-content:center; margin:12px 0; }
+    .otp-digit { flex:1; max-width:44px; min-width:34px; height:46px; text-align:center; font-size:1.25rem; font-weight:700; border:2px solid var(--border); border-radius:10px; background:var(--white); transition:var(--transition); }
     .otp-digit:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 3px rgba(255,99,71,0.12); }
     .otp-meta { display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--text-light); margin-top:8px; }
     .resend-btn { background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:0.82rem; padding:0; }
@@ -55,7 +57,7 @@
     .otp-config-details { margin-top:16px; border-top:1px solid var(--border); padding-top:12px; font-size:0.8rem; color:var(--text-light); }
     .otp-config-details summary { cursor:pointer; font-weight:600; color:var(--dark); }
     .otp-config-grid { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
-    .otp-config-grid input { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.8rem; width:100%; }
+    .otp-config-grid input, .otp-config-grid textarea { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.8rem; width:100%; font-family:inherit; }
     .profile-section { padding:30px; text-align:center; display:none; }
     .profile-section.active { display:block; }
     .profile-avatar { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--secondary)); display:flex; align-items:center; justify-content:center; font-size:2.5rem; margin:0 auto 15px; color:var(--white); }
@@ -68,6 +70,10 @@
     .profile-stat .val { font-size:1.2rem; font-weight:800; color:var(--primary); }
     .profile-stat .lbl { font-size:0.75rem; color:var(--text-light); }
     .profile-actions { display:flex; flex-direction:column; gap:10px; }
+    @media (max-width:480px) {
+      .auth-form { padding:20px 16px 24px; }
+      .otp-digit { height:42px; font-size:1.1rem; }
+    }
   </style>
 </head>
 <body>
@@ -100,7 +106,7 @@
       <div class="auth-header">
         <div class="auth-logo">🍕</div>
         <h1>Welcome to FoodieExpress</h1>
-        <p>Login with Gmail & Phone OTP or Password</p>
+        <p>Login with Mobile SMS (Firebase) + Gmail OTP or Password</p>
       </div>
 
       <!-- Tabs -->
@@ -110,6 +116,9 @@
         <button class="auth-tab" onclick="switchAuthTab('profile')" id="profileTab" style="display:none">👤 Profile</button>
       </div>
 
+      <!-- Firebase Invisible reCAPTCHA container -->
+      <div id="recaptcha-container"></div>
+
       <!-- LOGIN FORM -->
       <div class="auth-form active" id="loginForm">
         <div class="auth-error" id="loginError">❌ <span></span></div>
@@ -117,23 +126,23 @@
 
         <!-- Mode Switcher: OTP Login vs Password Login -->
         <div class="login-mode-toggle">
-          <button type="button" class="mode-btn active" id="modeOtpBtn" onclick="switchLoginMode('otp')">📲 Gmail + Phone OTP</button>
+          <button type="button" class="mode-btn active" id="modeOtpBtn" onclick="switchLoginMode('otp')">📲 Mobile + Gmail OTP</button>
           <button type="button" class="mode-btn" id="modePassBtn" onclick="switchLoginMode('password')">🔒 Password</button>
         </div>
 
         <!-- OTP LOGIN PANEL -->
         <div id="otpLoginPanel">
           <div class="form-group">
+            <label>📱 Mobile Number *</label>
+            <input type="tel" class="form-control" id="otpLoginPhone" placeholder="+91 9876543210" required>
+          </div>
+
+          <div class="form-group">
             <label>📧 Gmail / Email Address *</label>
             <input type="email" class="form-control" id="otpLoginEmail" placeholder="yourname@gmail.com" required>
           </div>
 
-          <div class="form-group">
-            <label>📱 Phone Number *</label>
-            <input type="tel" class="form-control" id="otpLoginPhone" placeholder="+91 9876543210" required>
-          </div>
-
-          <button type="button" class="btn btn-primary" id="sendLoginOtpBtn" onclick="sendOtp('login')">📨 Send OTP to Gmail & Phone</button>
+          <button type="button" class="btn btn-primary" id="sendLoginOtpBtn" onclick="sendOtp('login')">📨 Send OTP to Mobile & Gmail</button>
 
           <!-- OTP Verification Box -->
           <div class="otp-box" id="loginOtpBox">
@@ -179,16 +188,21 @@
           <button type="button" class="btn btn-primary" onclick="handleLogin()">🔑 Login with Password</button>
         </div>
 
-        <!-- Optional Live EmailJS / SMS Gateway Configuration -->
+        <!-- Live Firebase Phone Auth + EmailJS Configuration -->
         <details class="otp-config-details">
-          <summary>⚙️ Setup Real Gmail (EmailJS) & Phone SMS Gateway</summary>
-          <p style="margin:6px 0">Static GitHub Pages site par real Gmail OTP bhejne ke liye free <a href="https://www.emailjs.com/" target="_blank" style="color:var(--primary)">EmailJS</a> IDs aur Phone SMS ke liye apna SMS API/Webhook URL yahan save karein:</p>
+          <summary>⚙️ Setup Real Mobile SMS (Firebase) & Gmail (EmailJS)</summary>
+          <p style="margin:6px 0;line-height:1.45">
+            <strong>1. Mobile SMS OTP (Firebase):</strong> <a href="https://console.firebase.google.com/" target="_blank" style="color:var(--primary)">Firebase Console</a> → Authentication → Phone enable karein → Authorized domains me <code>adarshyadav0503-source.github.io</code> add karein → Web App ka <code>firebaseConfig</code> neeche paste karein.<br>
+            <strong>2. Gmail OTP (EmailJS):</strong> <a href="https://www.emailjs.com/" target="_blank" style="color:var(--primary)">EmailJS</a> keys daalein.
+          </p>
           <div class="otp-config-grid">
-            <input type="text" id="cfgEmailjsPublicKey" placeholder="EmailJS Public Key (e.g. user_xxxxxx)">
-            <input type="text" id="cfgEmailjsServiceId" placeholder="EmailJS Service ID (e.g. service_xxxxxx)">
+            <input type="url" id="cfgBackendUrl" placeholder="Backend API URL (e.g. http://localhost:5000 or https://your-api.onrender.com)">
+            <textarea id="cfgFirebaseConfig" rows="4" placeholder='Paste firebaseConfig here, e.g. { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }'></textarea>
+            <input type="text" id="cfgEmailjsPublicKey" placeholder="EmailJS Public Key (optional, for Gmail OTP)">
+            <input type="text" id="cfgEmailjsServiceId" placeholder="EmailJS Service ID">
             <input type="text" id="cfgEmailjsTemplateId" placeholder="EmailJS Template ID (vars: to_email, to_name, otp)">
-            <input type="url" id="cfgSmsWebhook" placeholder="SMS Gateway Webhook URL (POST {phone, otp, message})">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="saveOtpConfig()">💾 Save OTP Gateway Config</button>
+            <input type="url" id="cfgSmsWebhook" placeholder="Optional Custom SMS Webhook URL (if not using Firebase)">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="saveOtpConfig()">💾 Save Live OTP Config</button>
           </div>
         </details>
 
@@ -208,13 +222,13 @@
         </div>
 
         <div class="form-group">
-          <label>📧 Gmail / Email Address *</label>
-          <input type="email" class="form-control" id="signupEmail" placeholder="yourname@gmail.com" required>
+          <label>📱 Mobile Number *</label>
+          <input type="tel" class="form-control" id="signupPhone" placeholder="+91 9876543210" required>
         </div>
 
         <div class="form-group">
-          <label>📱 Phone Number *</label>
-          <input type="tel" class="form-control" id="signupPhone" placeholder="+91 9876543210" required>
+          <label>📧 Gmail / Email Address *</label>
+          <input type="email" class="form-control" id="signupEmail" placeholder="yourname@gmail.com" required>
         </div>
 
         <div class="form-group">
@@ -243,7 +257,7 @@
           <label for="agreeTerms">I agree to the Terms & Conditions</label>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="sendOtp('signup')">📨 Verify Gmail & Phone via OTP</button>
+        <button type="button" class="btn btn-primary" onclick="sendOtp('signup')">📨 Verify Mobile & Gmail via OTP</button>
 
         <!-- SIGNUP OTP BOX -->
         <div class="otp-box" id="signupOtpBox">
@@ -276,7 +290,7 @@
         <div class="profile-name" id="profileName"></div>
         <div class="profile-email" id="profileEmail"></div>
         <div class="profile-phone" id="profilePhone"></div>
-        <div class="verified-pill" id="profileVerifiedBadge">✅ Verified via Gmail & Phone</div>
+        <div class="verified-pill" id="profileVerifiedBadge">✅ Verified Account</div>
 
         <div class="profile-stats">
           <div class="profile-stat"><div class="val" id="profileOrders">0</div><div class="lbl">Orders</div></div>
@@ -301,39 +315,121 @@
     <div class="cart-footer"><div class="cart-total"><span>Total:</span><span id="cartTotal">₹0</span></div><a href="order.html" class="btn btn-primary btn-block">Proceed to Order →</a></div>
   </div>
 
-  <script src="js/script.js?v=4"></script>
-  <script>
-    // === OTP GATEWAY CONFIG (Defaults can be filled directly or via UI settings) ===
-    const DEFAULT_OTP_CONFIG = {
-      emailjsPublicKey: '',   // Paste your EmailJS Public Key here for live Gmail OTP
-      emailjsServiceId: '',   // Paste your EmailJS Service ID here
-      emailjsTemplateId: '',  // Paste your EmailJS Template ID here (uses {{to_email}}, {{to_name}}, {{otp}})
-      smsWebhookUrl: ''       // Optional backend / SMS gateway endpoint (receives POST JSON: { phone, otp, message })
+  <script src="js/script.js?v=5"></script>
+
+  <!-- Firebase v11 Phone Authentication Module -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+    let fbAuth = null;
+    let fbConfirmation = null;
+
+    function initFirebaseFromConfig(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId || !cfg.appId) return null;
+      const existing = getApps();
+      const app = existing.length ? existing[0] : initializeApp(cfg);
+      fbAuth = getAuth(app);
+      return fbAuth;
+    }
+
+    window.firebasePhoneHelper = {
+      isConfigured(cfg) {
+        return Boolean(cfg && cfg.apiKey && cfg.projectId && cfg.appId);
+      },
+      async sendSmsOtp(cfg, e164Phone) {
+        const auth = initFirebaseFromConfig(cfg);
+        if (!auth) throw new Error('Firebase config incomplete');
+
+        if (window.recaptchaVerifier) {
+          try { window.recaptchaVerifier.clear(); } catch {}
+          window.recaptchaVerifier = null;
+        }
+        const container = document.getElementById('recaptcha-container');
+        if (container) container.innerHTML = '';
+
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible'
+        });
+        fbConfirmation = await signInWithPhoneNumber(auth, e164Phone, window.recaptchaVerifier);
+        return true;
+      },
+      async verifySmsOtp(code) {
+        if (!fbConfirmation) throw new Error('No active Firebase SMS session');
+        const result = await fbConfirmation.confirm(code);
+        return result.user;
+      }
     };
+  </script>
+
+  <script>
+    // === DEFAULT OTP GATEWAY CONFIG (Paste your live Firebase / EmailJS config here for permanent deployment) ===
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const DEFAULT_OTP_CONFIG = {
+      emailjsPublicKey: '',
+      emailjsServiceId: '',
+      emailjsTemplateId: '',
+      smsWebhookUrl: ''
+    };
+
+    function parseFirebaseConfigText(raw) {
+      if (!raw || !raw.trim()) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.apiKey) return parsed;
+      } catch {}
+      // Safely parse JS object text (e.g. copied from Firebase Console) without eval
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      const out = {};
+      for (const k of keys) {
+        const m = raw.match(new RegExp(k + '\\s*:\\s*["\']([^"\']+)["\']'));
+        if (m) out[k] = m[1].trim();
+      }
+      return out.apiKey ? out : null;
+    }
 
     function getOtpConfig() {
       try {
         const saved = JSON.parse(localStorage.getItem('foodieOtpConfig') || '{}');
+        const fbParsed = saved.firebaseConfigRaw ? parseFirebaseConfigText(saved.firebaseConfigRaw) : null;
         return {
+          backendUrl: saved.backendUrl || '',
+          firebaseConfig: fbParsed || (DEFAULT_FIREBASE_CONFIG.apiKey ? DEFAULT_FIREBASE_CONFIG : null),
+          firebaseConfigRaw: saved.firebaseConfigRaw || (DEFAULT_FIREBASE_CONFIG.apiKey ? JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2) : ''),
           emailjsPublicKey: saved.emailjsPublicKey || DEFAULT_OTP_CONFIG.emailjsPublicKey,
           emailjsServiceId: saved.emailjsServiceId || DEFAULT_OTP_CONFIG.emailjsServiceId,
           emailjsTemplateId: saved.emailjsTemplateId || DEFAULT_OTP_CONFIG.emailjsTemplateId,
           smsWebhookUrl: saved.smsWebhookUrl || DEFAULT_OTP_CONFIG.smsWebhookUrl
         };
       } catch {
-        return { ...DEFAULT_OTP_CONFIG };
+        return { backendUrl: '', firebaseConfig: null, firebaseConfigRaw: '', ...DEFAULT_OTP_CONFIG };
       }
     }
 
     function saveOtpConfig() {
+      const fbRaw = document.getElementById('cfgFirebaseConfig').value.trim();
+      if (fbRaw && !parseFirebaseConfigText(fbRaw)) {
+        showAuthError('loginError', 'Invalid firebaseConfig format! Paste the object with apiKey, projectId, appId.');
+        return;
+      }
       const cfg = {
+        backendUrl: document.getElementById('cfgBackendUrl').value.trim(),
+        firebaseConfigRaw: fbRaw,
         emailjsPublicKey: document.getElementById('cfgEmailjsPublicKey').value.trim(),
         emailjsServiceId: document.getElementById('cfgEmailjsServiceId').value.trim(),
         emailjsTemplateId: document.getElementById('cfgEmailjsTemplateId').value.trim(),
         smsWebhookUrl: document.getElementById('cfgSmsWebhook').value.trim()
       };
       localStorage.setItem('foodieOtpConfig', JSON.stringify(cfg));
-      showToast('✅ OTP Gateway settings saved!');
+      showToast('✅ Live OTP Gateway config saved!');
     }
 
     // === AUTH TABS & MODES ===
@@ -373,7 +469,7 @@
       const el = document.getElementById(formId);
       el.querySelector('span').textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 6000);
+      setTimeout(() => el.classList.remove('show'), 7000);
     }
 
     function showAuthSuccess(formId, msg) {
@@ -404,16 +500,20 @@
 
     // === OTP STATE & DELIVERY ===
     const otpState = {
-      login: { code: null, expiresAt: 0, email: '', phone: '', timerId: null, resendId: null },
-      signup: { code: null, expiresAt: 0, pendingUser: null, timerId: null, resendId: null }
+      login: { code: null, useFirebase: false, useBackend: false, expiresAt: 0, email: '', phone: '', timerId: null, resendId: null },
+      signup: { code: null, useFirebase: false, useBackend: false, expiresAt: 0, pendingUser: null, timerId: null, resendId: null }
     };
 
     function isValidEmail(email) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
 
-    function normalizePhone(phone) {
-      return phone.replace(/[^\d+]/g, '');
+    function formatE164(phone) {
+      const cleaned = phone.replace(/[^\d+]/g, '');
+      if (cleaned.startsWith('+')) return cleaned;
+      if (cleaned.length === 10) return '+91' + cleaned;
+      if (cleaned.length === 12 && cleaned.startsWith('91')) return '+' + cleaned;
+      return '+' + cleaned;
     }
 
     function isValidPhone(phone) {
@@ -453,38 +553,28 @@
       }, 1000);
     }
 
-    async function deliverOtpToChannels(email, phone, name, code) {
+    async function deliverOtpToChannels(email, e164Phone, name, code) {
       const cfg = getOtpConfig();
-      const result = { emailStatus: 'demo', phoneStatus: 'demo', emailDetail: '', phoneDetail: '' };
+      const result = { emailStatus: 'demo', phoneStatus: 'demo', emailDetail: '', phoneDetail: '', useFirebase: false };
 
-      // 1. Send Gmail OTP via EmailJS if configured
-      if (cfg.emailjsPublicKey && cfg.emailjsServiceId && cfg.emailjsTemplateId && window.emailjs) {
+      // 1. Mobile SMS via Firebase Phone Auth (preferred) or custom SMS Webhook
+      if (cfg.firebaseConfig && window.firebasePhoneHelper?.isConfigured(cfg.firebaseConfig)) {
         try {
-          emailjs.init({ publicKey: cfg.emailjsPublicKey });
-          await emailjs.send(cfg.emailjsServiceId, cfg.emailjsTemplateId, {
-            to_email: email,
-            to_name: name || email.split('@')[0],
-            otp: code,
-            phone: phone
-          });
-          result.emailStatus = 'live';
-          result.emailDetail = 'Sent to Gmail';
+          await window.firebasePhoneHelper.sendSmsOtp(cfg.firebaseConfig, e164Phone);
+          result.phoneStatus = 'live';
+          result.phoneDetail = 'SMS sent via Firebase!';
+          result.useFirebase = true;
         } catch (err) {
-          result.emailStatus = 'error';
-          result.emailDetail = 'EmailJS error (fallback active)';
+          result.phoneStatus = 'error';
+          result.phoneDetail = 'Firebase SMS failed: ' + (err?.code || err?.message || 'Check config/domain');
         }
-      } else {
-        result.emailDetail = 'Demo mode (EmailJS not configured)';
-      }
-
-      // 2. Send Phone SMS OTP via configured SMS Webhook if configured
-      if (cfg.smsWebhookUrl) {
+      } else if (cfg.smsWebhookUrl) {
         try {
           const res = await fetch(cfg.smsWebhookUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              phone: normalizePhone(phone),
+              phone: e164Phone,
               otp: code,
               message: `Your FoodieExpress login OTP is ${code}. Valid for 5 minutes.`
             })
@@ -494,14 +584,37 @@
             result.phoneDetail = 'Sent via SMS Gateway';
           } else {
             result.phoneStatus = 'error';
-            result.phoneDetail = 'SMS Gateway error (fallback active)';
+            result.phoneDetail = 'SMS Gateway error (demo fallback)';
           }
         } catch {
           result.phoneStatus = 'error';
-          result.phoneDetail = 'SMS Gateway unreachable (fallback active)';
+          result.phoneDetail = 'SMS Gateway unreachable (demo fallback)';
         }
       } else {
-        result.phoneDetail = 'Demo mode (SMS Gateway not configured)';
+        result.phoneDetail = 'Firebase/SMS not configured';
+      }
+
+      // 2. Gmail OTP via EmailJS (if configured and not using Firebase-only server OTP)
+      if (!result.useFirebase && cfg.emailjsPublicKey && cfg.emailjsServiceId && cfg.emailjsTemplateId && window.emailjs) {
+        try {
+          emailjs.init({ publicKey: cfg.emailjsPublicKey });
+          await emailjs.send(cfg.emailjsServiceId, cfg.emailjsTemplateId, {
+            to_email: email,
+            to_name: name || email.split('@')[0],
+            otp: code,
+            phone: e164Phone
+          });
+          result.emailStatus = 'live';
+          result.emailDetail = 'Sent to Gmail';
+        } catch {
+          result.emailStatus = 'error';
+          result.emailDetail = 'EmailJS error (demo fallback)';
+        }
+      } else if (result.useFirebase) {
+        result.emailStatus = 'live';
+        result.emailDetail = 'Verified via Mobile Firebase OTP';
+      } else {
+        result.emailDetail = 'EmailJS not configured';
       }
 
       return result;
@@ -512,25 +625,25 @@
       let email = '', phone = '', name = '';
 
       if (flow === 'login') {
-        email = document.getElementById('otpLoginEmail').value.trim();
         phone = document.getElementById('otpLoginPhone').value.trim();
+        email = document.getElementById('otpLoginEmail').value.trim();
+        if (!isValidPhone(phone)) { showAuthError(errId, 'Please enter a valid 10-digit mobile number!'); return; }
         if (!isValidEmail(email)) { showAuthError(errId, 'Please enter a valid Gmail / email address!'); return; }
-        if (!isValidPhone(phone)) { showAuthError(errId, 'Please enter a valid 10-digit phone number!'); return; }
         const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
         const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase());
         name = existing ? existing.name : email.split('@')[0];
       } else {
         name = document.getElementById('signupName').value.trim();
-        email = document.getElementById('signupEmail').value.trim();
         phone = document.getElementById('signupPhone').value.trim();
+        email = document.getElementById('signupEmail').value.trim();
         const password = document.getElementById('signupPassword').value;
         const confirm = document.getElementById('signupConfirm').value;
         const address = document.getElementById('signupAddress').value.trim();
         const agreed = document.getElementById('agreeTerms').checked;
 
         if (!name || !email || !phone || !password) { showAuthError(errId, 'Please fill all required fields!'); return; }
+        if (!isValidPhone(phone)) { showAuthError(errId, 'Please enter a valid 10-digit mobile number!'); return; }
         if (!isValidEmail(email)) { showAuthError(errId, 'Please enter a valid Gmail / email address!'); return; }
-        if (!isValidPhone(phone)) { showAuthError(errId, 'Please enter a valid 10-digit phone number!'); return; }
         if (password.length < 6) { showAuthError(errId, 'Password must be at least 6 characters!'); return; }
         if (password !== confirm) { showAuthError(errId, 'Passwords do not match!'); return; }
         if (!agreed) { showAuthError(errId, 'Please agree to Terms & Conditions!'); return; }
@@ -542,7 +655,7 @@
         }
         otpState.signup.pendingUser = {
           id: Date.now(),
-          name, email, phone: normalizePhone(phone),
+          name, email, phone: formatE164(phone),
           password: btoa(password),
           address,
           joinDate: new Date().toISOString().split('T')[0],
@@ -552,12 +665,7 @@
         };
       }
 
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      otpState[flow].code = code;
-      otpState[flow].expiresAt = Date.now() + 5 * 60 * 1000;
-      otpState[flow].email = email;
-      otpState[flow].phone = normalizePhone(phone);
-
+      const e164Phone = formatE164(phone);
       const boxId = flow === 'login' ? 'loginOtpBox' : 'signupOtpBox';
       const statusEl = document.getElementById(flow === 'login' ? 'loginOtpStatus' : 'signupOtpStatus');
       const demoEl = document.getElementById(flow === 'login' ? 'loginDemoBanner' : 'signupDemoBanner');
@@ -565,67 +673,149 @@
 
       clearOtpInputs(digitsId);
       document.getElementById(boxId).classList.add('show');
-      statusEl.innerHTML = `<div class="otp-channel-badge"><span>📧 ${email}</span><span>Sending...</span></div><div class="otp-channel-badge"><span>📱 ${phone}</span><span>Sending...</span></div>`;
+      statusEl.innerHTML = `<div class="otp-channel-badge"><span>📱 ${e164Phone}</span><span>Sending SMS...</span></div><div class="otp-channel-badge"><span>📧 ${email}</span><span>Sending Email...</span></div>`;
 
-      const delivery = await deliverOtpToChannels(email, phone, name, code);
+      // Try Node.js Backend API first if running/configured
+      const backendPayload = { email, phone: e164Phone, name, flow };
+      if (flow === 'signup' && otpState.signup.pendingUser) {
+        backendPayload.password = document.getElementById('signupPassword').value;
+        backendPayload.address = otpState.signup.pendingUser.address;
+      }
+      const apiRes = typeof apiFetch === 'function'
+        ? await apiFetch('/api/otp/send', { method: 'POST', body: JSON.stringify(backendPayload) })
+        : null;
+
+      if (apiRes && !apiRes.ok && apiRes.data?.error) {
+        document.getElementById(boxId).classList.remove('show');
+        showAuthError(errId, apiRes.data.error);
+        return;
+      }
+
+      if (apiRes && apiRes.ok && apiRes.data?.ok) {
+        const d = apiRes.data;
+        otpState[flow].useBackend = true;
+        otpState[flow].useFirebase = false;
+        otpState[flow].code = d.demoOtp || null;
+        otpState[flow].expiresAt = Date.now() + 5 * 60 * 1000;
+        otpState[flow].email = email;
+        otpState[flow].phone = e164Phone;
+
+        statusEl.innerHTML = `
+          <div class="otp-channel-badge">
+            <span>📱 ${e164Phone}</span>
+            <span class="${d.smsSent ? 'status-live' : 'status-demo'}">${d.smsSent ? '✅ ' + d.smsDetail : '⚠️ ' + d.smsDetail}</span>
+          </div>
+          <div class="otp-channel-badge">
+            <span>📧 ${email}</span>
+            <span class="${d.gmailSent ? 'status-live' : 'status-demo'}">${d.gmailSent ? '✅ ' + d.gmailDetail : '⚠️ ' + d.gmailDetail}</span>
+          </div>
+        `;
+        if (d.demoOtp) {
+          demoEl.style.display = 'block';
+          demoEl.innerHTML = `<strong>🧪 Backend Demo OTP: <span style="font-size:1rem;letter-spacing:2px">${d.demoOtp}</span></strong><br>Real Gmail/SMS ke liye <code>backend/.env</code> me <code>GMAIL_USER</code>, <code>GMAIL_APP_PASSWORD</code> aur <code>FAST2SMS_API_KEY</code> set karein.`;
+        } else {
+          demoEl.style.display = 'none';
+        }
+        startOtpTimers(flow);
+        document.querySelector(`#${digitsId} .otp-digit`)?.focus();
+        showToast(d.smsSent || d.gmailSent ? '📲 Real OTP sent!' : '📲 Backend OTP ready!');
+        return;
+      }
+
+      // Static/Frontend Fallback (Firebase Phone Auth / EmailJS / Demo)
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      otpState[flow].useBackend = false;
+      otpState[flow].code = code;
+      otpState[flow].expiresAt = Date.now() + 5 * 60 * 1000;
+      otpState[flow].email = email;
+      otpState[flow].phone = e164Phone;
+
+      const delivery = await deliverOtpToChannels(email, e164Phone, name, code);
+      otpState[flow].useFirebase = delivery.useFirebase;
 
       statusEl.innerHTML = `
         <div class="otp-channel-badge">
-          <span>📧 ${email}</span>
-          <span class="${delivery.emailStatus === 'live' ? 'status-live' : 'status-demo'}">${delivery.emailStatus === 'live' ? '✅ Sent to Gmail' : '⚠️ ' + delivery.emailDetail}</span>
+          <span>📱 ${e164Phone}</span>
+          <span class="${delivery.phoneStatus === 'live' ? 'status-live' : 'status-demo'}">${delivery.phoneStatus === 'live' ? '✅ ' + delivery.phoneDetail : '⚠️ ' + delivery.phoneDetail}</span>
         </div>
         <div class="otp-channel-badge">
-          <span>📱 ${phone}</span>
-          <span class="${delivery.phoneStatus === 'live' ? 'status-live' : 'status-demo'}">${delivery.phoneStatus === 'live' ? '✅ Sent to Phone' : '⚠️ ' + delivery.phoneDetail}</span>
+          <span>📧 ${email}</span>
+          <span class="${delivery.emailStatus === 'live' ? 'status-live' : 'status-demo'}">${delivery.emailStatus === 'live' ? '✅ ' + delivery.emailDetail : '⚠️ ' + delivery.emailDetail}</span>
         </div>
       `;
 
-      if (delivery.emailStatus !== 'live' || delivery.phoneStatus !== 'live') {
+      if (!delivery.useFirebase && (delivery.emailStatus !== 'live' || delivery.phoneStatus !== 'live')) {
         demoEl.style.display = 'block';
-        demoEl.innerHTML = `<strong>🧪 Demo OTP: <span style="font-size:1rem;letter-spacing:2px">${code}</span></strong><br>Live Gmail (EmailJS) / SMS Gateway abhi configured nahi hai, isliye testing ke liye OTP yahan dikhaya gaya hai.`;
+        demoEl.innerHTML = `<strong>🧪 Demo OTP: <span style="font-size:1rem;letter-spacing:2px">${code}</span></strong><br>Mobile par real SMS bhejne ke liye neeche <strong>⚙️ Setup Real Mobile SMS (Firebase)</strong> ya apna <strong>Backend URL</strong> save karein.`;
       } else {
         demoEl.style.display = 'none';
       }
 
       startOtpTimers(flow);
       document.querySelector(`#${digitsId} .otp-digit`)?.focus();
-      showToast('📲 6-digit OTP ready!');
+      showToast(delivery.useFirebase ? '📱 Real SMS OTP sent to your mobile!' : '📲 OTP ready!');
     }
 
-    function verifyLoginOtp() {
+    async function verifyLoginOtp() {
       const state = otpState.login;
       const entered = getOtpValue('loginOtpDigits');
-      if (!state.code || Date.now() > state.expiresAt) {
+      if (Date.now() > state.expiresAt) {
         showAuthError('loginError', 'OTP expired! Please click Resend OTP.');
         return;
       }
-      if (entered.length !== 6 || entered !== state.code) {
+      if (entered.length !== 6) {
+        showAuthError('loginError', 'Please enter all 6 digits!');
+        return;
+      }
+
+      let user = null;
+      if (state.useBackend) {
+        const apiRes = await apiFetch('/api/otp/verify', {
+          method: 'POST',
+          body: JSON.stringify({ email: state.email, otp: entered, flow: 'login' })
+        });
+        if (!apiRes || !apiRes.ok) {
+          showAuthError('loginError', apiRes?.data?.error || 'Invalid OTP!');
+          return;
+        }
+        user = apiRes.data.user;
+        if (apiRes.data.token) localStorage.setItem('foodieAuthToken', apiRes.data.token);
+      } else if (state.useFirebase) {
+        try {
+          await window.firebasePhoneHelper.verifySmsOtp(entered);
+        } catch {
+          showAuthError('loginError', 'Invalid mobile SMS OTP! Please check the code on your phone.');
+          return;
+        }
+      } else if (!state.code || entered !== state.code) {
         showAuthError('loginError', 'Invalid 6-digit OTP! Please check and try again.');
         return;
       }
 
       const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
-      let user = users.find(u => u.email.toLowerCase() === state.email.toLowerCase());
       if (!user) {
-        const displayName = state.email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-        user = {
-          id: Date.now(),
-          name: displayName,
-          email: state.email,
-          phone: state.phone,
-          password: '',
-          address: '',
-          joinDate: new Date().toISOString().split('T')[0],
-          orders: 0,
-          verified: true,
-          avatar: displayName.charAt(0).toUpperCase()
-        };
-        users.push(user);
-      } else {
-        user.phone = state.phone || user.phone;
-        user.verified = true;
+        user = users.find(u => u.email.toLowerCase() === state.email.toLowerCase());
+        if (!user) {
+          const displayName = state.email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+          user = {
+            id: Date.now(),
+            name: displayName,
+            email: state.email,
+            phone: state.phone,
+            password: '',
+            address: '',
+            joinDate: new Date().toISOString().split('T')[0],
+            orders: 0,
+            verified: true,
+            avatar: displayName.charAt(0).toUpperCase()
+          };
+          users.push(user);
+        } else {
+          user.phone = state.phone || user.phone;
+          user.verified = true;
+        }
+        localStorage.setItem('foodieUsers', JSON.stringify(users));
       }
-      localStorage.setItem('foodieUsers', JSON.stringify(users));
       localStorage.setItem('foodieCurrentUser', JSON.stringify(user));
 
       clearInterval(state.timerId);
@@ -638,43 +828,81 @@
       }, 900);
     }
 
-    function verifySignupOtp() {
+    async function verifySignupOtp() {
       const state = otpState.signup;
       const entered = getOtpValue('signupOtpDigits');
-      if (!state.code || !state.pendingUser || Date.now() > state.expiresAt) {
+      if (!state.pendingUser || Date.now() > state.expiresAt) {
         showAuthError('signupError', 'OTP expired! Please resend OTP.');
         return;
       }
-      if (entered.length !== 6 || entered !== state.code) {
+      if (entered.length !== 6) {
+        showAuthError('signupError', 'Please enter all 6 digits!');
+        return;
+      }
+
+      let createdUser = state.pendingUser;
+      if (state.useBackend) {
+        const apiRes = await apiFetch('/api/otp/verify', {
+          method: 'POST',
+          body: JSON.stringify({ email: state.email, otp: entered, flow: 'signup' })
+        });
+        if (!apiRes || !apiRes.ok) {
+          showAuthError('signupError', apiRes?.data?.error || 'Invalid OTP!');
+          return;
+        }
+        createdUser = apiRes.data.user;
+        if (apiRes.data.token) localStorage.setItem('foodieAuthToken', apiRes.data.token);
+      } else if (state.useFirebase) {
+        try {
+          await window.firebasePhoneHelper.verifySmsOtp(entered);
+        } catch {
+          showAuthError('signupError', 'Invalid mobile SMS OTP! Please check the code on your phone.');
+          return;
+        }
+      } else if (!state.code || entered !== state.code) {
         showAuthError('signupError', 'Invalid 6-digit OTP! Please try again.');
         return;
       }
 
       const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
-      users.push(state.pendingUser);
-      localStorage.setItem('foodieUsers', JSON.stringify(users));
-      localStorage.setItem('foodieCurrentUser', JSON.stringify(state.pendingUser));
+      if (!users.find(u => u.email.toLowerCase() === createdUser.email.toLowerCase())) {
+        users.push(createdUser);
+        localStorage.setItem('foodieUsers', JSON.stringify(users));
+      }
+      localStorage.setItem('foodieCurrentUser', JSON.stringify(createdUser));
 
       clearInterval(state.timerId);
       clearInterval(state.resendId);
       if (typeof updateAuthUI === 'function') updateAuthUI();
-      showAuthSuccess('signupSuccess', `Account verified & created! Welcome, ${state.pendingUser.name}! 🎉`);
+      showAuthSuccess('signupSuccess', `Account verified & created! Welcome, ${createdUser.name}! 🎉`);
       setTimeout(() => {
         document.getElementById('profileTab').style.display = 'block';
         switchAuthTab('profile');
       }, 1000);
     }
 
-    function handleLogin() {
+    async function handleLogin() {
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
 
       if (!email || !password) { showAuthError('loginError', 'Please fill all fields!'); return; }
 
-      const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
-      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password && atob(u.password) === password);
-
-      if (!user) { showAuthError('loginError', 'Invalid email or password (or use Gmail + Phone OTP login)!'); return; }
+      let user = null;
+      const apiRes = typeof apiFetch === 'function'
+        ? await apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+        : null;
+      if (apiRes) {
+        if (!apiRes.ok) {
+          showAuthError('loginError', apiRes.data?.error || 'Invalid email or password!');
+          return;
+        }
+        user = apiRes.data.user;
+        if (apiRes.data.token) localStorage.setItem('foodieAuthToken', apiRes.data.token);
+      } else {
+        const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
+        user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password && atob(u.password) === password);
+        if (!user) { showAuthError('loginError', 'Invalid email or password (or use Mobile + Gmail OTP login)!'); return; }
+      }
 
       localStorage.setItem('foodieCurrentUser', JSON.stringify(user));
       if (typeof updateAuthUI === 'function') updateAuthUI();
@@ -707,6 +935,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       const cfg = getOtpConfig();
+      document.getElementById('cfgBackendUrl').value = cfg.backendUrl || '';
+      document.getElementById('cfgFirebaseConfig').value = cfg.firebaseConfigRaw || '';
       document.getElementById('cfgEmailjsPublicKey').value = cfg.emailjsPublicKey;
       document.getElementById('cfgEmailjsServiceId').value = cfg.emailjsServiceId;
       document.getElementById('cfgEmailjsTemplateId').value = cfg.emailjsTemplateId;

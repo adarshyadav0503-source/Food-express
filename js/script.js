@@ -420,34 +420,103 @@ function renderOrderSummary() {
     </div>`;
 }
 
+/* ========== BACKEND API HELPER ========== */
+const DEFAULT_BACKEND_URL = '';
+
+function getBackendBase() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('foodieOtpConfig') || '{}');
+    if (cfg.backendUrl) return cfg.backendUrl.replace(/\/+$/, '');
+  } catch {}
+  if (DEFAULT_BACKEND_URL) return DEFAULT_BACKEND_URL.replace(/\/+$/, '');
+  if (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || !host.endsWith('github.io')) {
+      return window.location.origin;
+    }
+  }
+  return '';
+}
+
+async function apiFetch(endpoint, options = {}) {
+  const base = getBackendBase();
+  if (!base) return null;
+  try {
+    const res = await fetch(base + endpoint, {
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      ...options
+    });
+    const data = await res.json().catch(() => null);
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return null;
+  }
+}
+
+let selectedPaymentMethod = 'upi';
+
 function selectPayment(type) {
+  selectedPaymentMethod = type;
   document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
   event.currentTarget.classList.add('active');
   document.getElementById('qrPayment').style.display = type === 'upi' ? 'block' : 'none';
   document.getElementById('codPayment').style.display = type === 'cod' ? 'block' : 'none';
 }
 
-function placeOrder() {
+async function placeOrder() {
   if (!requireLogin('place an order')) return;
   if (cart.length === 0) { showToast('❌ Cart is empty!'); return; }
-  const name = document.getElementById('orderName')?.value;
-  const phone = document.getElementById('orderPhone')?.value;
-  const address = document.getElementById('orderAddress')?.value;
+  const name = document.getElementById('orderName')?.value.trim();
+  const phone = document.getElementById('orderPhone')?.value.trim();
+  const email = document.getElementById('orderEmail')?.value.trim() || '';
+  const address = document.getElementById('orderAddress')?.value.trim();
   if (!name || !phone || !address) { showToast('❌ Please fill delivery details!'); return; }
-  const orderId = 'FE' + Date.now().toString().slice(-8);
+
+  const subtotal = calculateTotal();
+  const tax = Math.round(subtotal * 0.05);
+  const delivery = subtotal >= 499 ? 0 : 40;
+  const total = subtotal + tax + delivery;
+  const user = getCurrentUser();
+
+  let orderId = 'FE' + Date.now().toString().slice(-8);
+  const apiRes = await apiFetch('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify({
+      customer: { name, phone, email, address },
+      items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+      paymentMethod: selectedPaymentMethod,
+      subtotal, tax, delivery, total,
+      userId: user?.id
+    })
+  });
+  if (apiRes && apiRes.ok && apiRes.data?.orderId) {
+    orderId = apiRes.data.orderId;
+  }
+
   document.getElementById('orderId').textContent = orderId;
   document.getElementById('orderSuccessModal').classList.add('show');
-  // Update user order count
-  const user = getCurrentUser();
-  if (user) { user.orders = (user.orders || 0) + 1; localStorage.setItem('foodieCurrentUser', JSON.stringify(user)); const users = JSON.parse(localStorage.getItem('foodieUsers')||'[]'); const idx = users.findIndex(u=>u.id===user.id); if(idx>=0){users[idx]=user;localStorage.setItem('foodieUsers',JSON.stringify(users));} }
+  if (user) {
+    user.orders = (user.orders || 0) + 1;
+    localStorage.setItem('foodieCurrentUser', JSON.stringify(user));
+    const users = JSON.parse(localStorage.getItem('foodieUsers') || '[]');
+    const idx = users.findIndex(u => u.id === user.id);
+    if (idx >= 0) { users[idx] = user; localStorage.setItem('foodieUsers', JSON.stringify(users)); }
+  }
   cart = []; saveCart(); updateCartUI();
 }
 
 /* ========== TABLE BOOKING ========== */
-function generateTimeSlots() {
+async function generateTimeSlots(dateStr) {
   const container = document.getElementById('timeSlots');
   if (!container) return;
-  const bookedSlots = [3, 7, 11, 15];
+  let bookedNames = [];
+  if (dateStr) {
+    const apiRes = await apiFetch(`/api/bookings/slots?date=${encodeURIComponent(dateStr)}`);
+    if (apiRes && apiRes.ok && Array.isArray(apiRes.data?.bookedSlots)) {
+      bookedNames = apiRes.data.bookedSlots;
+    }
+  }
+  const defaultBookedIdx = [3, 7, 11, 15];
   let html = '';
   for (let h = 11; h <= 21; h++) {
     for (let m = 0; m < 60; m += 30) {
@@ -455,7 +524,7 @@ function generateTimeSlots() {
       const hour12 = h > 12 ? h - 12 : h;
       const ampm = h >= 12 ? 'PM' : 'AM';
       const timeStr = `${hour12}:${m === 0 ? '00' : '30'} ${ampm}`;
-      const isBooked = bookedSlots.includes(idx);
+      const isBooked = bookedNames.includes(timeStr) || (!dateStr && defaultBookedIdx.includes(idx));
       html += `<div class="time-slot ${isBooked ? 'booked' : ''}" onclick="${isBooked ? '' : 'selectTimeSlot(this)'}">${timeStr}${isBooked ? ' (Booked)' : ''}</div>`;
     }
   }
@@ -467,20 +536,54 @@ function selectTimeSlot(el) {
   el.classList.add('active');
 }
 
-function submitBooking(e) {
+async function submitBooking(e) {
   e.preventDefault();
   if (!requireLogin('book a table')) return;
-  const name = document.getElementById('bookName')?.value;
-  const phone = document.getElementById('bookPhone')?.value;
+  const name = document.getElementById('bookName')?.value.trim();
+  const phone = document.getElementById('bookPhone')?.value.trim();
+  const email = document.getElementById('bookEmail')?.value.trim() || '';
   const date = document.getElementById('bookDate')?.value;
+  const guests = document.getElementById('bookGuests')?.value || '2 Guests';
+  const occasion = document.getElementById('bookOccasion')?.value || 'none';
   const activeSlot = document.querySelector('.time-slot.active');
   if (!name || !phone || !date) { showToast('❌ Please fill all details!'); return; }
   if (!activeSlot) { showToast('❌ Please select a time slot!'); return; }
-  const bookingId = 'BK' + Date.now().toString().slice(-6);
+
+  const slot = activeSlot.textContent.trim();
+  let bookingId = 'BK' + Date.now().toString().slice(-6);
+  const apiRes = await apiFetch('/api/bookings', {
+    method: 'POST',
+    body: JSON.stringify({ name, phone, email, date, guests, occasion, slot })
+  });
+  if (apiRes) {
+    if (!apiRes.ok) {
+      showToast('❌ ' + (apiRes.data?.error || 'Could not book slot'));
+      return;
+    }
+    if (apiRes.data?.bookingId) bookingId = apiRes.data.bookingId;
+  }
+
   document.getElementById('bookingId').textContent = bookingId;
-  document.getElementById('bookingDetails').textContent = `${name} | ${date} | ${activeSlot.textContent}`;
+  document.getElementById('bookingDetails').textContent = `${name} | ${date} | ${slot}`;
   document.getElementById('bookingModal').classList.add('show');
   showToast('✅ Table booked successfully!');
+  generateTimeSlots(date);
+}
+
+async function submitContactForm(e) {
+  e.preventDefault();
+  const form = e.target;
+  const inputs = form.querySelectorAll('input, select, textarea');
+  const payload = {
+    name: inputs[0]?.value.trim(),
+    email: inputs[1]?.value.trim(),
+    phone: inputs[2]?.value.trim(),
+    subject: inputs[3]?.value,
+    message: inputs[4]?.value.trim()
+  };
+  await apiFetch('/api/contact', { method: 'POST', body: JSON.stringify(payload) });
+  showToast('✅ Message sent successfully! We will get back to you soon.');
+  form.reset();
 }
 
 /* ========== RECIPE PAGE ========== */
@@ -644,9 +747,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('timeSlots')) generateTimeSlots();
   if (document.getElementById('recipeGrid')) renderRecipes();
 
-  // Set min date for booking
+  // Set min date & prefill logged-in user details
   const dateInput = document.getElementById('bookDate');
-  if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+  if (dateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.addEventListener('change', () => generateTimeSlots(dateInput.value));
+  }
+  const activeUser = getCurrentUser();
+  if (activeUser) {
+    if (document.getElementById('orderName') && !document.getElementById('orderName').value) document.getElementById('orderName').value = activeUser.name || '';
+    if (document.getElementById('orderPhone') && !document.getElementById('orderPhone').value) document.getElementById('orderPhone').value = activeUser.phone || '';
+    if (document.getElementById('orderEmail') && !document.getElementById('orderEmail').value) document.getElementById('orderEmail').value = activeUser.email || '';
+    if (document.getElementById('orderAddress') && !document.getElementById('orderAddress').value) document.getElementById('orderAddress').value = activeUser.address || '';
+    if (document.getElementById('bookName') && !document.getElementById('bookName').value) document.getElementById('bookName').value = activeUser.name || '';
+    if (document.getElementById('bookPhone') && !document.getElementById('bookPhone').value) document.getElementById('bookPhone').value = activeUser.phone || '';
+    if (document.getElementById('bookEmail') && !document.getElementById('bookEmail').value) document.getElementById('bookEmail').value = activeUser.email || '';
+  }
 
   // Update cart UI
   updateCartUI();
